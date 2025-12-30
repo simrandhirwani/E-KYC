@@ -1,0 +1,37 @@
+<script>
+        async function verifyIdentity() {
+            const idCard = document.getElementById('idCard').files[0];
+            const selfie = document.getElementById('selfie').files[0];
+            const resultDiv = document.getElementById('result');
+            const btn = document.getElementById('verifyBtn');
+
+            if (!idCard || !selfie) { alert("Please upload both files"); return; }
+
+            btn.innerText = "Scanning...";
+            const formData = new FormData();
+            formData.append("id_card", idCard);
+            formData.append("selfie", selfie);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/verify", { method: "POST", body: formData });
+                const data = await response.json();
+                
+                resultDiv.style.display = "block";
+                if (data.status === "success" && data.verified) {
+                    resultDiv.className = "success";
+                    resultDiv.innerHTML = `✅ Verified! Score: ${data.match_score}`;
+                } else if (data.status === "success" && !data.verified) {
+                    resultDiv.className = "error";
+                    resultDiv.innerHTML = `❌ Mismatch! Score: ${data.match_score}`;
+                } else {
+                    resultDiv.className = "error";
+                    resultDiv.innerHTML = `⚠️ Error: ${data.message}`;
+                }
+            } catch (e) {
+                resultDiv.style.display = "block";
+                resultDiv.className = "error";
+                resultDiv.innerText = "Connection Error";
+            }
+            btn.innerText = "Verify Identity";
+        }
+    </script>
